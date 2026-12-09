@@ -1,0 +1,12 @@
+# Never commit captures: they contain IPs, session IDs and sometimes tokens
+*.har
+*.har.zip
+*webrtc_internals_dump*
+*.log
+captures/
+
+env
+*.env
+config.json
+!server/sing-box/config.json
+__pycache__/

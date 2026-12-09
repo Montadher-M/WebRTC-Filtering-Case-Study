@@ -1,0 +1,36 @@
+{
+  "log": { "level": "warn", "timestamp": true },
+  "certificate_providers": [
+    {
+      "type": "acme",
+      "tag": "le",
+      "domain": ["proxy.example.com"],
+      "data_directory": "/var/lib/sing-box/acme",
+      "dns01_challenge": {
+        "provider": "cloudflare",
+        "api_token": "CF_API_TOKEN"
+      }
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "tag": "hy2-in",
+      "listen": "::",
+      "listen_port": 8444,
+      "users": [
+        { "name": "user", "password": "HY2_PASSWORD" }
+      ],
+      "masquerade": "file:///var/www/decoy",
+      "tls": {
+        "enabled": true,
+        "server_name": "proxy.example.com",
+        "alpn": ["h3"],
+        "certificate_provider": "le"
+      }
+    }
+  ],
+  "outbounds": [
+    { "type": "direct", "tag": "direct" }
+  ]
+}

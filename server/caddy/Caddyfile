@@ -1,0 +1,34 @@
+# Caddy + forwardproxy (naive fork): HTTPS forward proxy with probe resistance.
+# Requires a Caddy build with:
+#   github.com/caddyserver/forwardproxy=github.com/klzgrad/forwardproxy@naive
+#   github.com/caddy-dns/cloudflare
+# Secrets come from the systemd EnvironmentFile (see env.example).
+
+{
+	admin off
+	auto_https disable_redirects
+}
+
+# The bare ":8443" is essential. A site address with a hostname adds an implicit
+# Host matcher, and a CONNECT request's Host is the *destination*, so it would
+# never reach forward_proxy. The named address keeps automatic certificates.
+:8443, proxy.example.com:8443 {
+	tls {
+		# {env.*} is a runtime placeholder - fine here, the DNS module expands it.
+		dns cloudflare {env.CF_API_TOKEN}
+	}
+	route {
+		forward_proxy {
+			# {$VAR} is a parse-time placeholder. forward_proxy does NOT expand
+			# {env.VAR}; using it makes the password the literal string.
+			basic_auth user {$PROXY_PASS}
+			hide_ip
+			hide_via
+			probe_resistance
+		}
+		# Unauthenticated requests fall through to an ordinary-looking site.
+		file_server {
+			root /var/www/decoy
+		}
+	}
+}

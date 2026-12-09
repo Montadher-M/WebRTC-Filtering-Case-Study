@@ -1,0 +1,19 @@
+{
+  "log": { "level": "info" },
+  "dns": { "servers": [ { "type": "local", "tag": "local" } ] },
+  "inbounds": [
+    { "type": "mixed", "tag": "in", "listen": "127.0.0.1", "listen_port": 2080 }
+  ],
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "tag": "vps",
+      "server": "proxy.example.com",
+      "server_port": 8444,
+      "password": "HY2_PASSWORD",
+      "tls": { "enabled": true, "server_name": "proxy.example.com", "alpn": ["h3"] },
+      "domain_resolver": "local"
+    }
+  ],
+  "route": { "default_domain_resolver": "local", "final": "vps" }
+}

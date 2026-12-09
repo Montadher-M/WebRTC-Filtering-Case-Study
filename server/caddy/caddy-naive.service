@@ -1,0 +1,16 @@
+[Unit]
+Description=Caddy naive forward proxy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=caddy-naive
+Group=caddy-naive
+EnvironmentFile=/etc/caddy-naive/env
+Environment=XDG_DATA_HOME=/var/lib/caddy-naive XDG_CONFIG_HOME=/var/lib/caddy-naive
+ExecStart=/usr/local/bin/caddy-naive run --config /etc/caddy-naive/Caddyfile --adapter caddyfile
+Restart=on-failure
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
